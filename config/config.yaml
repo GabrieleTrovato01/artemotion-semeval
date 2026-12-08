@@ -3,6 +3,13 @@ data:
   features_dir: ./features
   train_splits: [train]        # fase Evaluation: [train, val]
 
+model:
+  image_encoders:
+    - openai/clip-vit-base-patch32
+    - openai/clip-vit-large-patch14
+    - google/siglip2-base-patch16-224
+  text_encoder: jhu-clsp/mmBERT-base
+
 training:
   seed: 42
   device: cuda

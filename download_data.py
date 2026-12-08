@@ -9,6 +9,7 @@ DEST = Path("dataset/artemotion-28")
 
 
 def download():
+    """Clona il repository del task in dataset/, oppure lo aggiorna con git pull se esiste già."""
     if DEST.exists():
         # il 10 e il 17 gennaio arrivano i file di test: basta rilanciare lo script
         subprocess.run(["git", "-C", str(DEST), "pull"], check=True)
@@ -18,6 +19,7 @@ def download():
 
 
 def verify():
+    """Esegue i controlli ufficiali di verify_dataset.py, correggendo i percorsi delle immagini su Windows."""
     # verify_dataset.py confronta "a/b.jpg" (CSV) con "a\b.jpg" (os.path su Windows)
     # e segna tutte le immagini come mancanti: normalizziamo i separatori
     relpath = os.path.relpath
