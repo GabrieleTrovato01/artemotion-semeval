@@ -1,0 +1,17 @@
+name: artemotion
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - transformers
+      - sentencepiece
+      - pandas
+      - numpy
+      - scipy
+      - scikit-learn
+      - pillow
+      - tqdm
+      - pyyaml
+      - yaml-config-manager
