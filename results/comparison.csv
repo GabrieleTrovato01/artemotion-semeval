@@ -1,0 +1,16 @@
+task,encoders,weight_decay,lr,epochs,val_contrast,val_log_loss
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,0.39693363415235317,0.781029627119812
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,0.44771166547933716,0.7469031449827547
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,0.4689396025247437,0.7585504690079421
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,0.4373901084480613,0.8155870237330972
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,50.0,0.01,300,0.40416295490921417,0.8436963201642612
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,1000,0.3357336332610152,0.8648473458096594
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,1000,0.4338661145531279,0.7537926906415587
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,1000,0.4685463359540624,0.7558564885701836
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,1000,0.4377758565754753,0.8152605867822982
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,50.0,0.01,1000,0.40422555574456187,0.8436682356943731
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,0.3969325073648089,0.7810298422698652
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,0.4477116520626883,0.7469031316478972
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,0.46893916759641646,0.7585505557565584
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,0.4373901623622983,0.8155869885917222
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,50.0,0.01,300,0.40416275980463157,0.8436963252249067
