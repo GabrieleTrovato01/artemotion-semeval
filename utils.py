@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import torch
 import torch.nn.functional as F
+from sklearn.metrics import f1_score
 
 
 def set_seed(seed):
@@ -56,8 +57,30 @@ def st3_log_loss(df):
     return float(losses.loc[losses["size"] >= 20, "mean"].mean())
 
 
+def st1_macro_f1(df, min_captions=50):
+    """Metrica di ST1: macro-F1 per lingua, poi media sulle lingue con almeno 50 caption.
+
+    df ha le colonne language, label (gold) e pred. In ogni lingua contano solo le emozioni
+    presenti nel gold di quella lingua, come nello scorer ufficiale.
+    """
+    scores = []
+    for _, group in df.groupby("language"):
+        if len(group) < min_captions:
+            continue
+        present = sorted(group["label"].unique())
+        scores.append(f1_score(group["label"], group["pred"], labels=present, average="macro", zero_division=0))
+    return float(np.mean(scores))
+
+
 def append_results(csv_path, row):
-    """Aggiunge una riga di risultati al CSV che raccoglie tutti gli esperimenti."""
+    """Aggiunge una riga di risultati al CSV che raccoglie tutti gli esperimenti.
+
+    I task hanno colonne diverse (ST3 contrast, ST1 macro-F1): il CSV viene riscritto con
+    l'unione delle colonne, e le celle che non riguardano un task restano vuote.
+    """
     path = Path(csv_path)
     path.parent.mkdir(exist_ok=True)
-    pd.DataFrame([row]).to_csv(path, mode="a", header=not path.exists(), index=False)
+    df = pd.DataFrame([row])
+    if path.exists():
+        df = pd.concat([pd.read_csv(path), df], ignore_index=True)
+    df.to_csv(path, index=False)
