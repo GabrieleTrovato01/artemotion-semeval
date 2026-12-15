@@ -25,14 +25,24 @@ st3:
   epochs: 300
 
 st1:
-  text_encoder: jhu-clsp/mmBERT-base
+  # run text-only (st1_train_text.py): modello da allenare e file dove salvarlo (un nome nuovo per ogni run)
+  text_encoder: FacebookAI/xlm-roberta-base   # oppure jhu-clsp/mmBERT-base
+  text_checkpoint: checkpoints/st1_text__xlmr_8epochs.pt
   max_length: 128            # token per caption (la mediana è ~70 caratteri)
   batch_size: 32             # se la GPU va in out of memory: 16
   lr: 2.0e-5                 # scritto con il punto: "2e-5" per YAML è una stringa
   weight_decay: 0.01
   warmup_ratio: 0.06
-  epochs: 4
+  epochs: 8                  # tetto massimo: si ferma prima con patience
   patience: 2
+  # modelli di testo usati da st1_fusion.py e predict.py: si fa la media delle loro probabilità
+  text_ensemble:
+    - encoder: jhu-clsp/mmBERT-base
+      checkpoint: checkpoints/st1_text__mmbert_4epochs.pt
+    - encoder: FacebookAI/xlm-roberta-base
+      checkpoint: checkpoints/st1_text__xlmr_8epochs.pt
+  # run multimodale (st1_fusion.py)
+  image_head: per_language   # oppure shared (stessi pesi per tutte le lingue: 0.5597 il 14 dic)
   image_encoders:
     - openai/clip-vit-base-patch32
     - openai/clip-vit-large-patch14

@@ -16,11 +16,6 @@ from model_classes.text_classifier import TextClassifier
 from utils import append_results, set_seed, st1_macro_f1
 
 
-def checkpoint_path(model_id):
-    """Percorso del checkpoint di un encoder: mmBERT e XLM-R non si sovrascrivono a vicenda."""
-    return Path("checkpoints") / f"st1_text__{model_id.replace('/', '__')}.pt"
-
-
 def class_weights(labels, n_classes):
     """Pesi "balanced" per la cross-entropy: peso_c = N / (n_classi * conteggio_c).
 
@@ -81,7 +76,9 @@ def main():
 
     # shortcut: in fase Evaluation (train_splits con val) il val è nel training, quindi l'early stopping
     # non vale: allena per il numero di epoche migliore trovato in Development
-    best_f1, best_epoch, path = -1.0, 0, checkpoint_path(st1["text_encoder"])
+    # ogni run salva nel file scritto nel config: cambiare nome evita di sovrascrivere le run precedenti
+    best_f1, best_epoch, path = -1.0, 0, Path(st1["text_checkpoint"])
+    assert not path.exists(), f"{path} esiste già: cambia text_checkpoint nel config per non sovrascriverlo"
     path.parent.mkdir(exist_ok=True)
     for epoch in range(1, st1["epochs"] + 1):
         model.train()
@@ -105,7 +102,7 @@ def main():
         f1 = st1_macro_f1(val)
         print(f"epoca {epoch}: macro-F1 val {f1:.4f} ({time.time() - start:.0f}s)")
         append_results(cfg["training"]["results_csv"], {
-            "task": "st1_text", "encoders": st1["text_encoder"], "epochs": epoch, "lr": st1["lr"],
+            "task": "st1_text", "encoders": st1["text_encoder"], "checkpoint": str(path), "epochs": epoch, "lr": st1["lr"],
             "weight_decay": st1["weight_decay"], "batch_size": st1["batch_size"], "val_macro_f1": f1,
         })
         if f1 > best_f1:

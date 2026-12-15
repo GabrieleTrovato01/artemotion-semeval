@@ -1,40 +1,92 @@
-task,encoders,weight_decay,lr,epochs,val_contrast,val_log_loss,batch_size,val_macro_f1,alpha,val_macro_f1_text
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,0.39693363415235317,0.781029627119812,,,,
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,0.44771166547933716,0.7469031449827547,,,,
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,0.4689396025247437,0.7585504690079421,,,,
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,0.4373901084480613,0.8155870237330972,,,,
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,50.0,0.01,300,0.40416295490921417,0.8436963201642612,,,,
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,1000,0.3357336332610152,0.8648473458096594,,,,
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,1000,0.4338661145531279,0.7537926906415587,,,,
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,1000,0.4685463359540624,0.7558564885701836,,,,
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,1000,0.4377758565754753,0.8152605867822982,,,,
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,50.0,0.01,1000,0.40422555574456187,0.8436682356943731,,,,
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,0.3969325073648089,0.7810298422698652,,,,
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,0.4477116520626883,0.7469031316478972,,,,
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,0.46893916759641646,0.7585505557565584,,,,
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,0.4373901623622983,0.8155869885917222,,,,
-st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,50.0,0.01,300,0.40416275980463157,0.8436963252249067,,,,
-st1_text,jhu-clsp/mmBERT-base,0.01,2e-05,1,,,32.0,0.5156143871696205,,
-st1_text,jhu-clsp/mmBERT-base,0.01,2e-05,2,,,32.0,0.5356759548474587,,
-st1_text,jhu-clsp/mmBERT-base,0.01,2e-05,3,,,32.0,0.5502440200395752,,
-st1_text,jhu-clsp/mmBERT-base,0.01,2e-05,4,,,32.0,0.5457886476158949,,
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5558478075007641,0.25,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5558518554238242,0.5,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5562223439739521,1.0,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5491970635924408,1.5,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5412358997831376,2.0,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5556736055593102,0.25,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5579744815291007,0.5,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5583255334769884,1.0,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5529710542651507,1.5,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5481129967800626,2.0,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5537367741505207,0.25,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5564340670671757,0.5,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5589091352133908,1.0,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5594804837937157,1.5,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5560148977202642,2.0,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5497054887219975,0.25,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5528718079351995,0.5,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5560850013884305,1.0,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5547705748765599,1.5,0.5502440200395752
-st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5560437626892205,2.0,0.5502440200395752
+task,encoders,weight_decay,lr,epochs,val_contrast,val_log_loss,batch_size,val_macro_f1,alpha,val_macro_f1_text,image_head
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,0.39693363415235317,0.781029627119812,,,,,
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,0.44771166547933716,0.7469031449827547,,,,,
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,0.4689396025247437,0.7585504690079421,,,,,
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,0.4373901084480613,0.8155870237330972,,,,,
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,50.0,0.01,300,0.40416295490921417,0.8436963201642612,,,,,
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,1000,0.3357336332610152,0.8648473458096594,,,,,
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,1000,0.4338661145531279,0.7537926906415587,,,,,
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,1000,0.4685463359540624,0.7558564885701836,,,,,
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,1000,0.4377758565754753,0.8152605867822982,,,,,
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,50.0,0.01,1000,0.40422555574456187,0.8436682356943731,,,,,
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,0.3969325073648089,0.7810298422698652,,,,,
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,0.4477116520626883,0.7469031316478972,,,,,
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,0.46893916759641646,0.7585505557565584,,,,,
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,0.4373901623622983,0.8155869885917222,,,,,
+st3,openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,50.0,0.01,300,0.40416275980463157,0.8436963252249067,,,,,
+st1_text,jhu-clsp/mmBERT-base,0.01,2e-05,1,,,32.0,0.5156143871696205,,,
+st1_text,jhu-clsp/mmBERT-base,0.01,2e-05,2,,,32.0,0.5356759548474587,,,
+st1_text,jhu-clsp/mmBERT-base,0.01,2e-05,3,,,32.0,0.5502440200395752,,,
+st1_text,jhu-clsp/mmBERT-base,0.01,2e-05,4,,,32.0,0.5457886476158949,,,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5558478075007641,0.25,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5558518554238242,0.5,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5562223439739521,1.0,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5491970635924408,1.5,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5412358997831376,2.0,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5556736055593102,0.25,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5579744815291007,0.5,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5583255334769884,1.0,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5529710542651507,1.5,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5481129967800626,2.0,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5537367741505207,0.25,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5564340670671757,0.5,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5589091352133908,1.0,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5594804837937157,1.5,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5560148977202642,2.0,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5497054887219975,0.25,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5528718079351995,0.5,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5560850013884305,1.0,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5547705748765599,1.5,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5560437626892205,2.0,0.5502440200395752,
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5554612662857401,0.25,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5513631702823999,0.5,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5389459839910152,1.0,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.522525555576074,1.5,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5009005284532762,2.0,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5588550779941209,0.25,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5581855578382677,0.5,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5486064252493522,1.0,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5401282219381517,1.5,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5244765855047789,2.0,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5525365672581309,0.25,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5570010093826443,0.5,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5599112297804648,1.0,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5479292748415354,1.5,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.540107627100589,2.0,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5480343087879952,0.25,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.551819798587237,0.5,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5527913672081023,1.0,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5528028447883014,1.5,0.5502440200395752,per_language
+st1_multimodal,jhu-clsp/mmBERT-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5378113999767342,2.0,0.5502440200395752,per_language
+st1_text,FacebookAI/XLM-RoBERTa-base,0.01,2e-05,1,,,32.0,0.453558795877499,,,
+st1_text,FacebookAI/XLM-RoBERTa-base,0.01,2e-05,2,,,32.0,0.4991192682066102,,,
+st1_text,FacebookAI/XLM-RoBERTa-base,0.01,2e-05,3,,,32.0,0.5202224605884535,,,
+st1_text,FacebookAI/XLM-RoBERTa-base,0.01,2e-05,4,,,32.0,0.5331847813666519,,,
+st1_text,FacebookAI/XLM-RoBERTa-base,0.01,2e-05,1,,,32.0,0.43877469826093557,,,
+st1_text,FacebookAI/XLM-RoBERTa-base,0.01,2e-05,2,,,32.0,0.4914809424639528,,,
+st1_text,FacebookAI/XLM-RoBERTa-base,0.01,2e-05,3,,,32.0,0.5146936628624701,,,
+st1_text,FacebookAI/XLM-RoBERTa-base,0.01,2e-05,4,,,32.0,0.5082876518002083,,,
+st1_text,FacebookAI/XLM-RoBERTa-base,0.01,2e-05,5,,,32.0,0.5317925814171623,,,
+st1_text,FacebookAI/XLM-RoBERTa-base,0.01,2e-05,6,,,32.0,0.534018151019419,,,
+st1_text,FacebookAI/XLM-RoBERTa-base,0.01,2e-05,7,,,32.0,0.5394231739885761,,,
+st1_text,FacebookAI/XLM-RoBERTa-base,0.01,2e-05,8,,,32.0,0.5391606860538022,,,
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.573457689525119,0.25,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5711445184891881,0.5,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5527235441197368,1.0,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5304758560247852,1.5,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,0.1,0.01,300,,,,0.5036487164326685,2.0,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5701492838282686,0.25,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5761431880507274,0.5,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5686521532237258,1.0,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5554292182987605,1.5,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5337704451796433,2.0,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5693336095348532,0.25,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5703064036745342,0.5,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5757416860871942,1.0,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5643078637054235,1.5,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,5.0,0.01,300,,,,0.5525206467938725,2.0,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5689670704236117,0.25,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5668149859542583,0.5,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5673864869730918,1.0,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.5657697755468774,1.5,0.5682104131635015,per_language
+st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,20.0,0.01,300,,,,0.554326352576593,2.0,0.5682104131635015,per_language

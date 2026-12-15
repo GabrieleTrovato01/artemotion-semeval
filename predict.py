@@ -17,8 +17,7 @@ import yaml
 from data_classes.artemotion import EMOTIONS
 from model_classes.st1_image_head import ImageHead
 from model_classes.st3_head import ST3Head
-from st1_fusion import fuse, load_text_model
-from st1_train_text import predict_logits
+from st1_fusion import fuse, text_ensemble_logits
 from st3_train import predict
 from utils import load_image_features
 
@@ -48,16 +47,20 @@ def predict_st1(cfg, phase, device):
     """
     st1 = cfg["st1"]
     rows = pd.read_csv(Path(cfg["data"]["root"]) / "phase_inputs" / phase / "st1_test.csv")
-    tokenizer, text_model = load_text_model(st1["text_encoder"], device)
-    text_logits = predict_logits(text_model, tokenizer, rows["caption"], st1["max_length"], 2 * st1["batch_size"], device)
+    text_logits, _ = text_ensemble_logits(st1, rows["caption"], device)
 
     checkpoint = torch.load("checkpoints/st1_image.pt")
     features, image_index = load_image_features(cfg["data"]["features_dir"], checkpoint["image_encoders"])
     assert rows["image"].isin(image_index).all(), "mancano le feature di alcune immagini"
-    head = ImageHead(features.shape[1], len(EMOTIONS)).to(device)
+    language_index = {lang: i for i, lang in enumerate(checkpoint["languages"])}
+    assert rows["language"].isin(language_index).all(), "lingua non vista in training"
+    n_languages = len(language_index) if checkpoint["per_language"] else None
+    head = ImageHead(features.shape[1], len(EMOTIONS), n_languages).to(device)
     head.load_state_dict(checkpoint["state_dict"])
+    image = torch.tensor(rows["image"].map(image_index).values)
+    language = torch.tensor(rows["language"].map(language_index).values)
     with torch.no_grad():
-        image_logits = head(features[torch.tensor(rows["image"].map(image_index).values)].to(device)).cpu()
+        image_logits = head(features[image].to(device), language.to(device)).cpu()
     multimodal = fuse(text_logits, image_logits, checkpoint["alpha"])
 
     def to_labels(scores):
