@@ -1,4 +1,4 @@
-"""Scrive lo zip da caricare su Codabench: python predict.py --task st1|st3 --phase dev|test
+"""Scrive lo zip da caricare su Codabench: python predict.py --task st1|st2|st3 --phase dev|test
 
 Nella fase dev valuta anche lo zip con lo scorer ufficiale, che ha il gold del val: per ST1
 stampa anche il controllo dei decoy (image_check_p e text_consistency).
@@ -16,8 +16,10 @@ import yaml
 
 from data_classes.artemotion import EMOTIONS
 from model_classes.st1_image_head import ImageHead
+from model_classes.st2_head import ST2Head
 from model_classes.st3_head import ST3Head
 from st1_fusion import fuse, text_ensemble_logits
+from st2_train import build_inputs, phase_items, predict_shares
 from st3_train import predict
 from utils import load_image_features
 
@@ -37,6 +39,25 @@ def predict_st3(cfg, phase, device):
     image = torch.tensor(rows["image"].map(image_index).values)
     language = torch.tensor(rows["language"].map(language_index).values)
     predictions = rows[["painting", "language"]].assign(p_positive=predict(head, features, image, language, device))
+    return {"predictions.csv": predictions}
+
+
+def predict_st2(cfg, phase, device):
+    """Predice p_positive del target per ogni riga di phase_inputs/<phase>/st2_test.csv, da tutte le lingue rivelate del quadro."""
+    rows = pd.read_csv(Path(cfg["data"]["root"]) / "phase_inputs" / phase / "st2_test.csv")
+    checkpoint = torch.load("checkpoints/st2.pt")
+    language_index = {lang: i for i, lang in enumerate(checkpoint["languages"])}
+    used = set(rows["source_language"]) | set(rows["target_language"])
+    assert used <= set(language_index), f"lingue non viste in training: {used - set(language_index)}"
+
+    items, pairs = phase_items(rows)
+    head = ST2Head(len(language_index)).to(device)
+    head.load_state_dict(checkpoint["state_dict"])
+    inputs = build_inputs(items, checkpoint["prior_logit"], language_index, cfg["st2"])
+    pairs["p_positive"] = predict_shares(head, inputs, device)
+    predictions = rows[["painting", "source_language", "target_language"]].merge(
+        pairs, on=["painting", "target_language"], how="left")
+    assert len(predictions) == len(rows) and predictions["p_positive"].notna().all()
     return {"predictions.csv": predictions}
 
 
@@ -85,13 +106,13 @@ def official_score(cfg, task, zip_path):
 def main():
     """Crea submissions/<task>_<phase>.zip con dentro i CSV richiesti dal subtask."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--task", choices=["st1", "st3"], required=True)
+    parser.add_argument("--task", choices=["st1", "st2", "st3"], required=True)
     parser.add_argument("--phase", choices=["dev", "test"], required=True)
     args = parser.parse_args()
 
     cfg = yaml.safe_load(open("config/config.yaml"))
     device = cfg["training"]["device"] if torch.cuda.is_available() else "cpu"
-    files = {"st1": predict_st1, "st3": predict_st3}[args.task](cfg, args.phase, device)
+    files = {"st1": predict_st1, "st2": predict_st2, "st3": predict_st3}[args.task](cfg, args.phase, device)
 
     Path("submissions").mkdir(exist_ok=True)
     zip_path = Path("submissions") / f"{args.task}_{args.phase}.zip"

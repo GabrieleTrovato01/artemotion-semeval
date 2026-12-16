@@ -57,6 +57,21 @@ def st3_log_loss(df):
     return float(losses.loc[losses["size"] >= 20, "mean"].mean())
 
 
+def st2_log_loss(df, min_partners=5, min_paintings=3):
+    """Metrica di ST2, aggregata come lo scorer ufficiale.
+
+    df ha una riga per tripla (painting, source_language, target_language) con k, n del target e p predetto.
+    Media per coppia (sorgente, target) -> media per target sulle sue sorgenti -> media sui target
+    con almeno 5 sorgenti partner su almeno 3 quadri.
+    """
+    df = df.assign(ll=log_loss_bits(df["k"], df["n"], df["p"]))
+    by_pair = df.groupby(["target_language", "source_language"])["ll"].mean()
+    by_target = by_pair.groupby(level="target_language").agg(["mean", "size"])
+    paintings = df.groupby("target_language")["painting"].nunique()
+    eligible = (by_target["size"] >= min_partners) & (paintings[by_target.index] >= min_paintings)
+    return float(by_target.loc[eligible, "mean"].mean())
+
+
 def st1_macro_f1(df, min_captions=50):
     """Metrica di ST1: macro-F1 per lingua, poi media sulle lingue con almeno 50 caption.
 

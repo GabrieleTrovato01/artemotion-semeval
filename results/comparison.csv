@@ -146,3 +146,8 @@ st1_text,jhu-clsp/mmBERT-base,0.01,4e-05,4,,,32.0,0.5640632629511125,,,,checkpoi
 st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5860834747080931,0.5,0.5835457413455151,per_language,
 st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5806887507166935,1.0,0.5835457413455151,per_language,
 st1_multimodal,jhu-clsp/mmBERT-base+FacebookAI/xlm-roberta-base | openai/clip-vit-base-patch32+openai/clip-vit-large-patch14+google/siglip2-base-patch16-224,1.0,0.01,300,,,,0.5865136368334458,0.75,0.5835457413455151,per_language,
+st2,,0.1,0.01,300,,0.7285955059851346,,,,,,
+st2,,1.0,0.01,300,,0.7282041206684531,,,,,,
+st2,,5.0,0.01,300,,0.7284696312374418,,,,,,
+st2,,20.0,0.01,300,,0.7286889522032366,,,,,,
+st2,,50.0,0.01,300,,0.7287489309097517,,,,,,

@@ -24,6 +24,14 @@ st3:
   lr: 0.01
   epochs: 300
 
+st2:
+  splits_per_painting: 10    # divisioni a caso rivelate/nascoste per ogni quadro del train
+  assumed_annotators: 5      # per lisciare le quote rivelate: nel file di test c'è solo la quota
+  pseudo_count: 1            # (5p + 1) / (5 + 2)
+  weight_decays: [0.1, 1.0, 5.0, 20.0, 50.0]
+  lr: 0.01
+  epochs: 300
+
 st1:
   # run text-only (st1_train_text.py): modello da allenare e file dove salvarlo (un nome nuovo per ogni run)
   text_encoder: jhu-clsp/mmBERT-base   
