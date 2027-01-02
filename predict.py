@@ -21,7 +21,7 @@ from model_classes.st2_head import ST2Head
 from model_classes.st3_head import ST3Head
 from st1_fusion import fuse, text_ensemble_logits
 from st1_train_multimodal import add_indices, build_model, load_pixels, predict_logits
-from st2_train import build_inputs, phase_items, predict_shares
+from st2_train import build_inputs, image_inputs, painting_images, phase_items, predict_shares
 from st3_train import predict
 from utils import load_image_features
 
@@ -36,7 +36,7 @@ def predict_st3(cfg, phase, device):
     language_index = {lang: i for i, lang in enumerate(checkpoint["languages"])}
     assert rows["language"].isin(language_index).all(), "lingua non vista in training"
 
-    head = ST3Head(len(language_index), features.shape[1]).to(device)
+    head = ST3Head(len(language_index), features.shape[1], checkpoint.get("hidden", 0)).to(device)
     head.load_state_dict(checkpoint["state_dict"])
     image = torch.tensor(rows["image"].map(image_index).values)
     language = torch.tensor(rows["language"].map(language_index).values)
@@ -53,9 +53,14 @@ def predict_st2(cfg, phase, device):
     assert used <= set(language_index), f"lingue non viste in training: {used - set(language_index)}"
 
     items, pairs = phase_items(rows)
-    head = ST2Head(len(language_index)).to(device)
+    image_data = None
+    if checkpoint.get("image_encoders"):  # i checkpoint vecchi non hanno la chiave: niente immagini
+        features, image_index = load_image_features(cfg["data"]["features_dir"], checkpoint["image_encoders"])
+        image_data = (features, image_index, painting_images(cfg, phase))
+    head = ST2Head(len(language_index), checkpoint.get("image_dim", 0)).to(device)
     head.load_state_dict(checkpoint["state_dict"])
-    inputs = build_inputs(items, checkpoint["prior_logit"], language_index, cfg["st2"])
+    inputs = (*build_inputs(items, checkpoint["prior_logit"], language_index, cfg["st2"]),
+              *image_inputs(items, image_data))
     pairs["p_positive"] = predict_shares(head, inputs, device)
     predictions = rows[["painting", "source_language", "target_language"]].merge(
         pairs, on=["painting", "target_language"], how="left")
@@ -91,8 +96,9 @@ def predict_st1_late_fusion(cfg, rows, text_logits, device):
     language_index = {lang: i for i, lang in enumerate(checkpoint["languages"])}
     assert rows["language"].isin(language_index).all(), "lingua non vista in training"
     n_languages = len(language_index) if checkpoint["per_language"] else None
-    head = ImageHead(features.shape[1], len(EMOTIONS), n_languages).to(device)
+    head = ImageHead(features.shape[1], len(EMOTIONS), n_languages, checkpoint.get("hidden", 0)).to(device)
     head.load_state_dict(checkpoint["state_dict"])
+    head.eval()  # niente dropout in predizione
     image = torch.tensor(rows["image"].map(image_index).values)
     language = torch.tensor(rows["language"].map(language_index).values)
     with torch.no_grad():

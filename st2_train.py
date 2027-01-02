@@ -4,6 +4,9 @@
 2. Esempi di training che imitano la valutazione: le lingue di ogni quadro del train vengono divise
    a caso in rivelate e nascoste, più volte; ogni lingua nascosta è un esempio.
 3. Una ST2Head per ogni weight decay del config, valutata sul file dev con la metrica ufficiale; si salva la migliore.
+
+Con st2.image_encoders non vuoto la testa aggiunge anche il termine dell'immagine (feature congelate,
+come in ST3); con la lista vuota ST2 non usa immagini.
 """
 from pathlib import Path
 
@@ -15,7 +18,7 @@ import yaml
 
 from data_classes.artemotion import load_annotations, positive_shares
 from model_classes.st2_head import ST2Head
-from utils import append_results, set_seed, st2_log_loss
+from utils import append_results, load_image_features, set_seed, st2_log_loss
 
 
 def language_priors(train):
@@ -87,13 +90,36 @@ def phase_items(rows):
     return [(p, t, revealed[p]) for p, t in zip(pairs["painting"], pairs["target_language"])], pairs
 
 
-def train_st2_head(inputs, k, n, n_languages, weight_decay, lr, epochs, device):
+def painting_images(cfg, phase=None):
+    """Dizionario quadro -> image_name, dalle annotazioni e (se c'è) dal file ST3 della fase, che ha la colonna image."""
+    mapping = load_annotations(cfg["data"]["root"]).drop_duplicates("painting").set_index("painting")["image_name"].to_dict()
+    if phase is not None:
+        st3_file = Path(cfg["data"]["root"]) / "phase_inputs" / phase / "st3_test.csv"
+        if st3_file.exists():  # i quadri di test non sono nelle annotazioni
+            rows = pd.read_csv(st3_file).drop_duplicates("painting")
+            mapping.update(zip(rows["painting"], rows["image"]))
+    return mapping
+
+
+def image_inputs(items, image_data):
+    """Righe dei quadri degli item nelle feature, (righe, feature); () se ST2 non usa immagini."""
+    if image_data is None:
+        return ()
+    features, image_index, images = image_data
+    rows = torch.tensor([image_index[images[painting]] for painting, _, _ in items])
+    return rows, features
+
+
+def train_st2_head(inputs, k, n, n_languages, weight_decay, lr, epochs, device, image_dim=0, image_weight_decay=0.0):
     """Allena una ST2Head su tutti gli esempi insieme (full batch): log loss pesata per numero di annotatori, come la metrica."""
-    head = ST2Head(n_languages).to(device)
-    optimizer = torch.optim.AdamW([
+    head = ST2Head(n_languages, image_dim).to(device)
+    groups = [
         {"params": [head.pair_weight], "weight_decay": weight_decay},  # 25 x 25 pesi per coppia: vanno regolarizzati
         {"params": [head.bias, head.mean_weight], "weight_decay": 0.0},
-    ], lr=lr)
+    ]
+    if image_dim:
+        groups.append({"params": [head.image_weight], "weight_decay": image_weight_decay})  # come in ST3
+    optimizer = torch.optim.AdamW(groups, lr=lr)
     inputs = [t.to(device) for t in inputs]
     k, n = k.to(device), n.to(device)
     for _ in range(epochs):
@@ -124,14 +150,21 @@ def main():
     languages, prior_logit = language_priors(train)
     language_index = {lang: i for i, lang in enumerate(languages)}
 
+    image_data = None
+    if st2["image_encoders"]:
+        features, image_index = load_image_features(cfg["data"]["features_dir"], st2["image_encoders"])
+        image_data = (features, image_index, painting_images(cfg, "dev"))
+        print(f"immagine: {'+'.join(st2['image_encoders'])} ({features.shape[1]} dimensioni)")
+    image_dim = 0 if image_data is None else image_data[0].shape[1]
+
     items, k, n = training_items(train, st2["splits_per_painting"], cfg["training"]["seed"])
-    inputs = build_inputs(items, prior_logit, language_index, st2)
+    inputs = (*build_inputs(items, prior_logit, language_index, st2), *image_inputs(items, image_data))
     print(f"esempi di training: {len(items):,} (quadro, target) da {train['painting'].nunique()} quadri")
 
     # file dev: quadri del val, con le quote dei target dal gold del val
     rows = pd.read_csv(Path(cfg["data"]["root"]) / "phase_inputs" / "dev" / "st2_test.csv")
     dev_items, dev_pairs = phase_items(rows)
-    dev_inputs = build_inputs(dev_items, prior_logit, language_index, st2)
+    dev_inputs = (*build_inputs(dev_items, prior_logit, language_index, st2), *image_inputs(dev_items, image_data))
     gold = shares[shares["split"] == "val"].rename(columns={"language": "target_language"})
     triples = rows.merge(gold[["painting", "target_language", "k", "n"]], on=["painting", "target_language"])
     assert len(triples) == len(rows), "alcuni target del file dev non hanno il gold"
@@ -147,11 +180,13 @@ def main():
     for weight_decay in st2["weight_decays"]:
         assert st2["lr"] * weight_decay < 1, "con AdamW lr * weight_decay deve restare sotto 1"
         set_seed(cfg["training"]["seed"])
-        head = train_st2_head(inputs, k, n, len(languages), weight_decay, st2["lr"], st2["epochs"], device)
+        head = train_st2_head(inputs, k, n, len(languages), weight_decay, st2["lr"], st2["epochs"], device,
+                              image_dim, st2["image_weight_decay"])
         log_loss = score(predict_shares(head, dev_inputs, device))
         print(f"weight_decay={weight_decay}: log loss {log_loss:.4f}")
         append_results(cfg["training"]["results_csv"], {
-            "task": "st2", "weight_decay": weight_decay, "lr": st2["lr"], "epochs": st2["epochs"],
+            "task": "st2", "encoders": "+".join(st2["image_encoders"]), "weight_decay": weight_decay,
+            "lr": st2["lr"], "epochs": st2["epochs"],
             "val_log_loss": log_loss,
         })
         if best is None or log_loss < best[0]:
@@ -160,7 +195,8 @@ def main():
     log_loss, weight_decay, head = best
     Path("checkpoints").mkdir(exist_ok=True)
     torch.save({"state_dict": head.state_dict(), "languages": languages, "prior_logit": prior_logit,
-                "weight_decay": weight_decay}, "checkpoints/st2.pt")
+                "weight_decay": weight_decay, "image_encoders": st2["image_encoders"], "image_dim": image_dim},
+               "checkpoints/st2.pt")
     print(f"migliore: weight_decay={weight_decay}, log loss {log_loss:.4f} -> checkpoints/st2.pt")
 
 

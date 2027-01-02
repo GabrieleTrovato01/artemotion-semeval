@@ -34,14 +34,14 @@ def pair_counts(captions, image_index, language_index, n_classes):
     return image, language, counts
 
 
-def train_image_head(features, image, language, counts, weights, n_languages, weight_decay, lr, epochs, device):
+def train_image_head(features, image, language, counts, weights, n_languages, weight_decay, lr, epochs, device, hidden=0):
     """Allena una ImageHead su tutte le coppie (quadro, lingua) insieme (full batch) e la restituisce.
 
     La loss è la cross-entropy pesata di tutte le caption del training: ogni coppia conta tante
     volte quante sono le sue caption con quell'emozione, invece di ripetere la stessa immagine
     migliaia di volte. Con n_languages=None la testa è condivisa fra tutte le lingue.
     """
-    head = ImageHead(features.shape[1], counts.shape[1], n_languages).to(device)
+    head = ImageHead(features.shape[1], counts.shape[1], n_languages, hidden).to(device)
     optimizer = torch.optim.AdamW(head.parameters(), lr=lr, weight_decay=weight_decay)
     x, language = features[image].to(device), language.to(device)
     target = counts.to(device) * weights.to(device)  # target pesato per classe
@@ -117,7 +117,8 @@ def main():
         assert st1["image_lr"] * weight_decay < 1, "con AdamW lr * weight_decay deve restare sotto 1"
         set_seed(cfg["training"]["seed"])
         head = train_image_head(features, image, language, counts, weights, n_languages,
-                                weight_decay, st1["image_lr"], st1["image_epochs"], device)
+                                weight_decay, st1["image_lr"], st1["image_epochs"], device, st1["image_hidden"])
+        head.eval()  # spegne il dropout dell'MLP per la valutazione
         with torch.no_grad():
             image_logits = head(features[val_image].to(device), val_language.to(device)).cpu()
         val["pred"] = image_logits.argmax(1).numpy()
@@ -128,7 +129,7 @@ def main():
             print(f"  alpha={alpha}: multimodale {f1:.4f} ({f1 - text_f1:+.4f} sul testo)")
             append_results(cfg["training"]["results_csv"], {
                 "task": "st1_multimodal", "encoders": "+".join(m["encoder"] for m in st1["text_ensemble"]) + " | " + "+".join(st1["image_encoders"]),
-                "image_head": st1["image_head"], "weight_decay": weight_decay, "lr": st1["image_lr"],
+                "image_head": st1["image_head"], "hidden": st1["image_hidden"], "weight_decay": weight_decay, "lr": st1["image_lr"],
                 "epochs": st1["image_epochs"], "alpha": alpha,
                 "val_macro_f1": f1, "val_macro_f1_text": text_f1,
             })
@@ -138,7 +139,8 @@ def main():
     f1, weight_decay, alpha, head = best
     Path("checkpoints").mkdir(exist_ok=True)
     torch.save({"state_dict": head.state_dict(), "image_encoders": st1["image_encoders"], "languages": languages,
-                "per_language": n_languages is not None, "weight_decay": weight_decay, "alpha": alpha},
+                "per_language": n_languages is not None, "weight_decay": weight_decay, "alpha": alpha,
+                "hidden": st1["image_hidden"]},
                "checkpoints/st1_image.pt")
     print(f"migliore: weight_decay={weight_decay}, alpha={alpha}, macro-F1 {f1:.4f} "
           f"({f1 - text_f1:+.4f} sul testo) -> checkpoints/st1_image.pt")

@@ -4,10 +4,13 @@ data:
   train_splits: [train]        # fase Evaluation: [train, val]
 
 model:
+  # encoder di cui extract_features.py estrae le feature (quelle già estratte vengono saltate)
   image_encoders:
     - openai/clip-vit-base-patch32
     - openai/clip-vit-large-patch14
     - google/siglip2-base-patch16-224
+    - google/siglip2-so400m-patch16-384
+    - facebook/dinov3-vitl16-pretrain-lvd1689m
   text_encoder: jhu-clsp/mmBERT-base
 
 training:
@@ -17,12 +20,13 @@ training:
 
 st3:
   encoders:
-    - openai/clip-vit-base-patch32
     - openai/clip-vit-large-patch14
-    - google/siglip2-base-patch16-224
+    - google/siglip2-so400m-patch16-384
+    - facebook/dinov3-vitl16-pretrain-lvd1689m
   weight_decays: [0.1, 1.0, 5.0, 20.0, 50.0]
   lr: 0.01
   epochs: 300
+  hidden: 256                # MLP Linear(d, 256) -> ReLU -> Dropout prima dei pesi per lingua (0 = testa lineare)
 
 st2:
   splits_per_painting: 10    # divisioni a caso rivelate/nascoste per ogni quadro del train
@@ -31,6 +35,12 @@ st2:
   weight_decays: [0.1, 1.0, 5.0, 20.0, 50.0]
   lr: 0.01
   epochs: 300
+  # feature congelate del quadro ([] = ST2 senza immagini, la versione da 0.7282)
+  image_encoders:
+    - openai/clip-vit-large-patch14
+    - google/siglip2-so400m-patch16-384
+    - facebook/dinov3-vitl16-pretrain-lvd1689m
+  image_weight_decay: 5.0    # weight decay dei pesi dell'immagine: il migliore di ST3
 
 st1:
   # run text-only (st1_train_text.py): modello da allenare e file dove salvarlo (un nome nuovo per ogni run)
@@ -51,11 +61,14 @@ st1:
       checkpoint: checkpoints/st1_text__xlmr_8epochs_lr4e-5.pt
   # run multimodale (st1_fusion.py)
   image_head: per_language   # oppure shared
+  image_hidden: 0          # MLP Linear(d, 256) -> ReLU -> Dropout prima della testa (0 = testa lineare)
   image_encoders:
     - openai/clip-vit-base-patch32
     - openai/clip-vit-large-patch14
     - google/siglip2-base-patch16-224
-  image_weight_decays: [1.0]
+    #- google/siglip2-so400m-patch16-384
+    #- facebook/dinov3-vitl16-pretrain-lvd1689m
+  image_weight_decays: [1.0] # encoder nuovi: weight decay e alpha vanno riscelti sul val
   image_lr: 0.01
   image_epochs: 300
   alphas: [0.75]

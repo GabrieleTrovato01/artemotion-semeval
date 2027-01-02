@@ -19,16 +19,17 @@ def to_tensors(shares, image_index, language_index):
     return image, language, k, n
 
 
-def train_head(features, image, language, k, n, prior_logit, weight_decay, lr, epochs, device):
+def train_head(features, image, language, k, n, prior_logit, weight_decay, lr, epochs, device, hidden=0):
     """Allena una ST3Head su tutte le coppie insieme (full batch: sono poche) e la restituisce.
 
     Il bias parte dal prior di ogni lingua, quindi il training impara solo quanto aggiunge l'immagine.
     """
-    head = ST3Head(len(prior_logit), features.shape[1]).to(device)
+    head = ST3Head(len(prior_logit), features.shape[1], hidden).to(device)
     with torch.no_grad():
         head.bias.weight.copy_(prior_logit.unsqueeze(1))
     optimizer = torch.optim.AdamW([
-        {"params": head.weights.parameters(), "weight_decay": weight_decay},  # regolarizza i pesi dell'immagine
+        {"params": [p for name, p in head.named_parameters() if not name.startswith("bias")],
+         "weight_decay": weight_decay},  # regolarizza i pesi dell'immagine (e dell'MLP, se c'è)
         {"params": head.bias.parameters(), "weight_decay": 0.0},              # il prior della lingua resta libero
     ], lr=lr)
     x, language, k, n = features[image].to(device), language.to(device), k.to(device), n.to(device)
@@ -79,12 +80,13 @@ def main():
     for weight_decay in st3["weight_decays"]:
         assert st3["lr"] * weight_decay < 1, "con AdamW lr * weight_decay deve restare sotto 1, altrimenti i pesi divergono"
         set_seed(cfg["training"]["seed"])
-        head = train_head(features, *train_tensors, prior_logit, weight_decay, st3["lr"], st3["epochs"], device)
+        head = train_head(features, *train_tensors, prior_logit, weight_decay, st3["lr"], st3["epochs"], device,
+                          st3["hidden"])
         val["p"] = predict(head, features, val_image, val_language, device)
         contrast, log_loss = cultural_contrast(val), st3_log_loss(val)
         print(f"weight_decay={weight_decay}: contrast {contrast:.4f} | log loss {log_loss:.4f}")
         append_results(cfg["training"]["results_csv"], {
-            "task": "st3", "encoders": "+".join(st3["encoders"]), "weight_decay": weight_decay,
+            "task": "st3", "encoders": "+".join(st3["encoders"]), "hidden": st3["hidden"], "weight_decay": weight_decay,
             "lr": st3["lr"], "epochs": st3["epochs"], "val_contrast": contrast, "val_log_loss": log_loss,
         })
         if best is None or contrast > best[0]:
@@ -93,7 +95,7 @@ def main():
     contrast, weight_decay, head = best
     Path("checkpoints").mkdir(exist_ok=True)
     torch.save({"state_dict": head.state_dict(), "languages": languages, "encoders": st3["encoders"],
-                "weight_decay": weight_decay}, "checkpoints/st3.pt")
+                "weight_decay": weight_decay, "hidden": st3["hidden"]}, "checkpoints/st3.pt")
     print(f"migliore: weight_decay={weight_decay}, contrast {contrast:.4f} -> checkpoints/st3.pt")
 
 if __name__ == "__main__":

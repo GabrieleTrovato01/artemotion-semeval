@@ -8,21 +8,28 @@ from pathlib import Path
 import torch
 import yaml
 from PIL import Image
-from transformers import AutoModel, AutoProcessor
+from transformers import AutoImageProcessor, AutoModel
 
 from data_classes.artemotion import load_annotations
 
 
 @torch.no_grad()
 def extract(model_id, image_names, images_dir, device, batch_size=32):
-    """Passa le immagini, a batch, nell'encoder congelato `model_id` e restituisce un tensore (n_immagini, d)."""
-    model =AutoModel.from_pretrained(model_id).to(device).eval()
-    processor = AutoProcessor.from_pretrained(model_id)
+    """Passa le immagini, a batch, nell'encoder congelato `model_id` e restituisce un tensore (n_immagini, d).
+
+    CLIP e SigLIP: get_image_features (vettore dell'immagine nello spazio condiviso con il testo).
+    DINOv3 è solo visivo e non ha get_image_features: si usa il pooler_output, cioè il token [CLS] normalizzato.
+    """
+    model = AutoModel.from_pretrained(model_id).to(device).eval()
+    processor = AutoImageProcessor.from_pretrained(model_id)
     features = []
     for i in range(0, len(image_names), batch_size):
         images = [Image.open(images_dir / name).convert("RGB") for name in image_names[i:i + batch_size]]
-        pixels = processor(images=images, return_tensors="pt")["pixel_values"].to(device)
-        out = model.get_image_features(pixel_values=pixels)
+        inputs = processor(images=images, return_tensors="pt").to(device)  # tutto ciò che serve al modello
+        if hasattr(model, "get_image_features"):
+            out = model.get_image_features(**inputs)
+        else:
+            out = model(**inputs)
         if not torch.is_tensor(out):  # alcune versioni di transformers restituiscono un oggetto output
             out = out.pooler_output
         features.append(out.float().cpu())
