@@ -13,12 +13,14 @@ from pathlib import Path
 import pandas as pd
 import torch
 import yaml
+from transformers import AutoTokenizer
 
 from data_classes.artemotion import EMOTIONS
 from model_classes.st1_image_head import ImageHead
 from model_classes.st2_head import ST2Head
 from model_classes.st3_head import ST3Head
 from st1_fusion import fuse, text_ensemble_logits
+from st1_train_multimodal import add_indices, build_model, load_pixels, predict_logits
 from st2_train import build_inputs, phase_items, predict_shares
 from st3_train import predict
 from utils import load_image_features
@@ -65,11 +67,24 @@ def predict_st1(cfg, phase, device):
     """Etichetta ogni riga di phase_inputs/<phase>/st1_test.csv due volte: solo testo e multimodale.
 
     Il file contiene anche i decoy (stessa caption, altra immagine): si predicono come le altre righe.
+    La run multimodale è la late fusion o il modello end-to-end, a seconda di st1.multimodal_run.
     """
     st1 = cfg["st1"]
     rows = pd.read_csv(Path(cfg["data"]["root"]) / "phase_inputs" / phase / "st1_test.csv")
     text_logits, _ = text_ensemble_logits(st1, rows["caption"], device)
+    if st1["multimodal_run"] == "end_to_end":
+        multimodal = predict_st1_end_to_end(cfg, rows, device)
+    else:
+        multimodal = predict_st1_late_fusion(cfg, rows, text_logits, device)
 
+    def to_labels(scores):
+        """Da punteggi (n, 8) al DataFrame id,label con il nome dell'emozione."""
+        return pd.DataFrame({"id": rows["id"], "label": [EMOTIONS[i] for i in scores.argmax(1).tolist()]})
+    return {"predictions_text.csv": to_labels(text_logits), "predictions_multimodal.csv": to_labels(multimodal)}
+
+
+def predict_st1_late_fusion(cfg, rows, text_logits, device):
+    """Punteggi multimodali della late fusion: testa immagine salvata da st1_fusion.py + testo, pesata da alpha."""
     checkpoint = torch.load("checkpoints/st1_image.pt")
     features, image_index = load_image_features(cfg["data"]["features_dir"], checkpoint["image_encoders"])
     assert rows["image"].isin(image_index).all(), "mancano le feature di alcune immagini"
@@ -82,12 +97,24 @@ def predict_st1(cfg, phase, device):
     language = torch.tensor(rows["language"].map(language_index).values)
     with torch.no_grad():
         image_logits = head(features[image].to(device), language.to(device)).cpu()
-    multimodal = fuse(text_logits, image_logits, checkpoint["alpha"])
+    return fuse(text_logits, image_logits, checkpoint["alpha"])
 
-    def to_labels(scores):
-        """Da punteggi (n, 8) al DataFrame id,label con il nome dell'emozione."""
-        return pd.DataFrame({"id": rows["id"], "label": [EMOTIONS[i] for i in scores.argmax(1).tolist()]})
-    return {"predictions_text.csv": to_labels(text_logits), "predictions_multimodal.csv": to_labels(multimodal)}
+
+def predict_st1_end_to_end(cfg, rows, device):
+    """Logit multimodali del modello end-to-end salvato da st1_train_multimodal.py (st1.multimodal.checkpoint)."""
+    st1 = cfg["st1"]
+    checkpoint = torch.load(st1["multimodal"]["checkpoint"], map_location="cpu")
+    mm, languages = checkpoint["config"], checkpoint["languages"]
+    model = build_model(mm, len(languages) if mm["per_language"] else None)
+    model.load_state_dict(checkpoint["state_dict"])
+    pixels, image_index = None, None
+    if mm["vision_encoder"]:
+        # shortcut: il 10 gennaio i quadri di test vanno messi nella cartella images, poi si rigenera la cache
+        pixels, image_index = load_pixels(mm["vision_encoder"], sorted(rows["image"].unique()),
+                                          Path(cfg["data"]["root"]) / "images", cfg["data"]["features_dir"])
+    rows = add_indices(rows, image_index, {lang: i for i, lang in enumerate(languages)})
+    tokenizer = AutoTokenizer.from_pretrained(mm["text_encoder"]) if mm["text_encoder"] else None
+    return predict_logits(model.to(device), tokenizer, rows, pixels, st1["max_length"], 2 * mm["batch_size"], device)
 
 
 def official_score(cfg, task, zip_path):

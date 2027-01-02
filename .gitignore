@@ -8,3 +8,5 @@ dataset/
 features/
 checkpoints/
 submissions/
+
+st1_train_all.sh

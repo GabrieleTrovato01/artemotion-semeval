@@ -59,3 +59,26 @@ st1:
   image_lr: 0.01
   image_epochs: 300
   alphas: [0.75]
+  # quale run multimodale usa predict.py: late_fusion (st1_fusion.py) oppure end_to_end (st1_train_multimodal.py)
+  multimodal_run: late_fusion
+  # run end-to-end (st1_train_multimodal.py) ogni chiave si cambia da riga di comando
+  multimodal:
+    text_encoder: jhu-clsp/mmBERT-base                    # null = run solo immagine
+    vision_encoder: openai/clip-vit-base-patch32          # null = run solo testo
+    freeze_text: false
+    freeze_vision: false
+    text_init: null             # checkpoint di st1_train_text.py da cui far partire il testo (null = mmBERT pre-addestrato)
+    text_pooling: mean          # mean (come TextClassifier) oppure cls 
+    per_language: true          # embedding della lingua in ingresso alla testa (aggiunta nostra)
+    num_hidden_layers: 2        # blocchi Linear(d, d) -> ReLU -> Dropout della testa
+    dropout: 0.1
+    text_lr: 4.0e-5
+    vision_lr: 1.0e-5
+    head_lr: 1.0e-3             # testa MLP ed embedding della lingua
+    weight_decay: 0.01
+    batch_size: 32
+    epochs: 4                   # tetto massimo: si ferma prima con patience
+    patience: 2
+    warmup_ratio: 0.06
+    gradient_checkpointing: false   # true se la GPU va in out of memory
+    checkpoint: checkpoints/st1_mm__multimodal.pt

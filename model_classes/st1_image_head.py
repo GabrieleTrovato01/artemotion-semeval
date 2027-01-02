@@ -19,7 +19,7 @@ class ImageHead(nn.Module):
         nn.init.zeros_(self.shared.weight)  # all'inizio l'immagine non conta: resta solo il bias
         self.per_language = n_languages is not None
         if self.per_language:
-            self.language_weight = nn.Parameter(torch.zeros(n_languages, n_classes, dim))
+            self.language_weight = nn.Parameter(torch.ones(n_languages, n_classes, dim))
             self.language_bias = nn.Parameter(torch.zeros(n_languages, n_classes))
 
     def forward(self, image_features, language=None):
